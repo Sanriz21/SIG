@@ -105,9 +105,10 @@
             </div>
         </div>
         <div class="navbar-links">
+            <a href="/">Beranda</a>
             <a href="/peta">Peta Sebaran</a>
-            <a href="/kelola">Kelola Data</a>
             <a href="/cari-terdekat" class="active">Cari Terdekat</a>
+            <a href="/kelola">Kelola Data</a>
         </div>
     </nav>
 
