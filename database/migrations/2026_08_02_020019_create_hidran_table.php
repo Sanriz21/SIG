@@ -21,7 +21,7 @@ return new class extends Migration
         DB::statement('ALTER TABLE hidran ADD COLUMN geom geometry(Point, 4326)');
     }
 
-    public function down(): void
+    public function dow ): void
     {
         Schema::dropIfExists('hidran');
     }

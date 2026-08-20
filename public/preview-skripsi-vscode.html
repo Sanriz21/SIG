@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview Kode VS Code — Bab 3 Skripsi SIGADAM</title>
+    <!-- Highlight.js & Font Awesome / Google Fonts -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/styles/vs2015.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/highlight.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/php.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.8.0/languages/javascript.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500;600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-page: #0f172a;
+            --vscode-bg: #1e1e1e;
+            --vscode-titlebar: #323233;
+            --vscode-tab-active: #1e1e1e;
+            --vscode-tab-inactive: #2d2d2d;
+            --vscode-border: #3c3c3c;
+            --vscode-text: #cccccc;
+            --vscode-linenumber: #858585;
+            --vscode-statusbar: #007acc;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            background-color: var(--bg-page);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            color: #f1f5f9;
+            padding: 30px 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .header-container {
+            text-align: center;
+            max-width: 900px;
+            margin-bottom: 30px;
+        }
+        .header-container h1 {
+            font-size: 24px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            color: #38bdf8;
+        }
+        .header-container p {
+            font-size: 14px;
+            color: #94a3b8;
+        }
+        .guide-box {
+            background: #1e293b;
+            border-left: 4px solid #38bdf8;
+            padding: 12px 16px;
+            border-radius: 6px;
+            margin-top: 14px;
+            font-size: 13px;
+            color: #cbd5e1;
+            text-align: left;
+        }
+
+        .snippet-wrapper {
+            width: 100%;
+            max-width: 960px;
+            margin-bottom: 40px;
+        }
+        .snippet-caption {
+            font-size: 15px;
+            font-weight: 600;
+            color: #e2e8f0;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .snippet-caption .badge {
+            background: #0284c7;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 4px;
+            font-size: 12px;
+            font-weight: 700;
+        }
+
+        /* VS CODE WINDOW MOCKUP */
+        .vscode-window {
+            background: var(--vscode-bg);
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--vscode-border);
+            font-family: 'Fira Code', 'Consolas', 'Courier New', monospace;
+            position: relative;
+        }
+
+        /* TITLEBAR */
+        .vscode-titlebar {
+            background: var(--vscode-titlebar);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 9px 14px;
+            user-select: none;
+        }
+        .window-controls {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+        }
+        .control-dot {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .dot-red { background: #ff5f56; border: 1px solid #e0443e; }
+        .dot-yellow { background: #ffbd2e; border: 1px solid #dea123; }
+        .dot-green { background: #27c93f; border: 1px solid #1aab29; }
+
+        .window-title {
+            font-family: 'Inter', sans-serif;
+            font-size: 12px;
+            color: #999999;
+            font-weight: 500;
+        }
+
+        /* TAB BAR */
+        .vscode-tabs {
+            background: #252526;
+            display: flex;
+            align-items: center;
+            border-bottom: 1px solid #1e1e1e;
+            overflow-x: auto;
+        }
+        .vscode-tab {
+            background: var(--vscode-tab-active);
+            padding: 8px 16px;
+            font-size: 13px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-top: 2px solid #007acc;
+            border-right: 1px solid #252526;
+        }
+        .file-icon-php { color: #8993be; font-weight: bold; font-size: 11px; }
+        .file-icon-js { color: #f7df1e; font-weight: bold; font-size: 11px; }
+
+        /* BREADCRUMB */
+        .vscode-breadcrumb {
+            background: var(--vscode-bg);
+            padding: 4px 16px;
+            font-size: 11.5px;
+            color: #888888;
+            border-bottom: 1px solid #282828;
+            font-family: 'Inter', sans-serif;
+        }
+
+        /* EDITOR BODY */
+        .vscode-editor {
+            position: relative;
+            padding: 12px 0;
+            overflow-x: auto;
+        }
+        .code-table {
+            border-collapse: collapse;
+            width: 100%;
+            font-size: 13px;
+            line-height: 1.55;
+        }
+        .code-table td {
+            vertical-align: top;
+            padding: 0;
+        }
+        .line-numbers {
+            text-align: right;
+            padding: 0 16px 0 16px;
+            color: var(--vscode-linenumber);
+            user-select: none;
+            width: 45px;
+            min-width: 45px;
+            font-size: 12.5px;
+        }
+        .code-content {
+            padding: 0 20px 0 6px;
+            white-space: pre;
+            color: #d4d4d4;
+        }
+        .code-content code {
+            font-family: 'Fira Code', 'Consolas', monospace !important;
+            background: transparent !important;
+            padding: 0 !important;
+        }
+
+        /* STATUSBAR */
+        .vscode-statusbar {
+            background: var(--vscode-statusbar);
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 11px;
+            padding: 3px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-container">
+        <h1>Tampilan Kode VS Code — Bab 3 Skripsi SIGADAM</h1>
+        <p>Halaman ini dirancang khusus agar Anda dapat mengambil tangkapan layar (screenshot) kode yang rapi dengan tampilan tema resmi VS Code Dark+.</p>
+        <div class="guide-box">
+            📸 <strong>Cara Screenshot:</strong> Gunakan tombol <kbd>Win + Shift + S</kbd> (Windows Snipping Tool) lalu pilih area kotak VS Code di bawah ini untuk ditempelkan ke Microsoft Word dokumen skripsi Anda.
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LISTING 3.1: POSTGIS MIGRATION -->
+    <!-- ========================================== -->
+    <div class="snippet-wrapper">
+        <div class="snippet-caption">
+            <span class="badge">Listing 3.1</span>
+            <span>Skema Migrasi Geometri Spasial PostGIS (`Point, 4326`)</span>
+        </div>
+        <div class="vscode-window">
+            <div class="vscode-titlebar">
+                <div class="window-controls">
+                    <span class="control-dot dot-red"></span>
+                    <span class="control-dot dot-yellow"></span>
+                    <span class="control-dot dot-green"></span>
+                </div>
+                <div class="window-title">2026_08_02_020019_create_hidran_table.php — sig-hidran-sumedang — Visual Studio Code</div>
+                <div style="width: 50px;"></div>
+            </div>
+            <div class="vscode-tabs">
+                <div class="vscode-tab">
+                    <span class="file-icon-php">PHP</span>
+                    <span>2026_08_02_020019_create_hidran_table.php</span>
+                </div>
+            </div>
+            <div class="vscode-breadcrumb">database &gt; migrations &gt; 2026_08_02_020019_create_hidran_table.php &gt; up()</div>
+            <div class="vscode-editor">
+                <table class="code-table">
+                    <tr>
+                        <td class="line-numbers">12<br>13<br>14<br>15<br>16<br>17<br>18<br>19<br>20<br>21<br>22</td>
+                        <td class="code-content"><pre><code class="language-php">Schema::create('hidran', function (Blueprint $table) {
+    $table->id();
+    $table->string('nama_hidran', 100);
+    $table->string('status', 20)->default('Aktif'); // Aktif, Rusak, Perbaikan
+    $table->float('debit_air')->nullable();
+    $table->timestamps();
+});
+
+// Tambahkan kolom geometri secara manual (PostGIS)
+DB::statement('ALTER TABLE hidran ADD COLUMN geom geometry(Point, 4326)');</code></pre></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="vscode-statusbar">
+                <span>UTF-8 &nbsp;&nbsp; PHP &nbsp;&nbsp; PostGIS EPSG:4326</span>
+                <span>Ln 12-22, Col 1</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LISTING 3.2: QUERY SPASIAL TERDEKAT -->
+    <!-- ========================================== -->
+    <div class="snippet-wrapper">
+        <div class="snippet-caption">
+            <span class="badge">Listing 3.2</span>
+            <span>Algoritma Pencarian Hidran Terdekat Menggunakan ST_Distance PostGIS</span>
+        </div>
+        <div class="vscode-window">
+            <div class="vscode-titlebar">
+                <div class="window-controls">
+                    <span class="control-dot dot-red"></span>
+                    <span class="control-dot dot-yellow"></span>
+                    <span class="control-dot dot-green"></span>
+                </div>
+                <div class="window-title">HidranController.php — sig-hidran-sumedang — Visual Studio Code</div>
+                <div style="width: 50px;"></div>
+            </div>
+            <div class="vscode-tabs">
+                <div class="vscode-tab">
+                    <span class="file-icon-php">PHP</span>
+                    <span>HidranController.php</span>
+                </div>
+            </div>
+            <div class="vscode-breadcrumb">app &gt; Http &gt; Controllers &gt; HidranController.php &gt; terdekat()</div>
+            <div class="vscode-editor">
+                <table class="code-table">
+                    <tr>
+                        <td class="line-numbers">114<br>115<br>116<br>117<br>118<br>119<br>120<br>121<br>122<br>123<br>124<br>125<br>126<br>127<br>128<br>129<br>130<br>131<br>132<br>133<br>134<br>135<br>136<br>137</td>
+                        <td class="code-content"><pre><code class="language-php">// GET /api/hidran-terdekat?lat=..&lng=.. — cari 5 hidran terdekat dari titik kejadian
+public function terdekat(Request $request)
+{
+    $validated = $request->validate([
+        'lat' => 'required|numeric',
+        'lng' => 'required|numeric',
+    ]);
+
+    $lat = $validated['lat'];
+    $lng = $validated['lng'];
+
+    $hidran = DB::table('hidran')
+        ->select(
+            'id', 'nama_hidran', 'alamat', 'jenis_hidran', 'keterangan', 'status', 'debit_air',
+            DB::raw('ST_X(geom) as lng'),
+            DB::raw('ST_Y(geom) as lat'),
+            DB::raw("ROUND(ST_Distance(geom::geography, ST_SetSRID(ST_MakePoint($lng, $lat),
+             4326)::geography)::numeric, 1) as jarak_meter")
+        )
+        ->orderBy('jarak_meter', 'asc')
+        ->limit(5)
+        ->get();
+
+    return response()->json($hidran);
+}</code></pre></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="vscode-statusbar">
+                <span>UTF-8 &nbsp;&nbsp; PHP &nbsp;&nbsp; Laravel 11</span>
+                <span>Ln 114-137, Col 1</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LISTING 3.3: RESTFUL API ROUTING -->
+    <!-- ========================================== -->
+    <div class="snippet-wrapper">
+        <div class="snippet-caption">
+            <span class="badge">Listing 3.3</span>
+            <span>Konfigurasi Endpoint RESTful API SIG</span>
+        </div>
+        <div class="vscode-window">
+            <div class="vscode-titlebar">
+                <div class="window-controls">
+                    <span class="control-dot dot-red"></span>
+                    <span class="control-dot dot-yellow"></span>
+                    <span class="control-dot dot-green"></span>
+                </div>
+                <div class="window-title">api.php — sig-hidran-sumedang — Visual Studio Code</div>
+                <div style="width: 50px;"></div>
+            </div>
+            <div class="vscode-tabs">
+                <div class="vscode-tab">
+                    <span class="file-icon-php">PHP</span>
+                    <span>api.php</span>
+                </div>
+            </div>
+            <div class="vscode-breadcrumb">routes &gt; api.php</div>
+            <div class="vscode-editor">
+                <table class="code-table">
+                    <tr>
+                        <td class="line-numbers">8<br>9<br>10<br>11<br>12<br>13<br>14<br>15<br>16<br>17<br>18</td>
+                        <td class="code-content"><pre><code class="language-php">Route::get('/hidran-terdekat', [HidranController::class, 'terdekat']);
+Route::apiResource('hidran', HidranController::class);
+
+// Route untuk Kebakaran & History Kebakaran
+Route::get('/kebakaran', [KebakaranController::class, 'index']);
+Route::post('/kebakaran', [KebakaranController::class, 'store']);
+Route::get('/kebakaran/{id}', [KebakaranController::class, 'show']);
+Route::patch('/kebakaran/{id}/status', [KebakaranController::class, 'updateStatus']);
+Route::post('/kebakaran/{id}/unlock', [KebakaranController::class, 'unlock']);
+Route::post('/kebakaran/{id}/laporan', [KebakaranController::class, 'updateLaporan']);
+Route::delete('/kebakaran/{id}', [KebakaranController::class, 'destroy']);</code></pre></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="vscode-statusbar">
+                <span>UTF-8 &nbsp;&nbsp; PHP &nbsp;&nbsp; RESTful Routes</span>
+                <span>Ln 8-18, Col 1</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LISTING 3.4: PENGUNCIAN INSIDEN KEBAKARAN -->
+    <!-- ========================================== -->
+    <div class="snippet-wrapper">
+        <div class="snippet-caption">
+            <span class="badge">Listing 3.4</span>
+            <span>Pencatatan Insiden & Penguncian Lokasi Kebakaran</span>
+        </div>
+        <div class="vscode-window">
+            <div class="vscode-titlebar">
+                <div class="window-controls">
+                    <span class="control-dot dot-red"></span>
+                    <span class="control-dot dot-yellow"></span>
+                    <span class="control-dot dot-green"></span>
+                </div>
+                <div class="window-title">KebakaranController.php — sig-hidran-sumedang — Visual Studio Code</div>
+                <div style="width: 50px;"></div>
+            </div>
+            <div class="vscode-tabs">
+                <div class="vscode-tab">
+                    <span class="file-icon-php">PHP</span>
+                    <span>KebakaranController.php</span>
+                </div>
+            </div>
+            <div class="vscode-breadcrumb">app &gt; Http &gt; Controllers &gt; KebakaranController.php &gt; store()</div>
+            <div class="vscode-editor">
+                <table class="code-table">
+                    <tr>
+                        <td class="line-numbers">48<br>49<br>50<br>51<br>52<br>53<br>54<br>55<br>56<br>57<br>58<br>59<br>60<br>61<br>62<br>63<br>64<br>65<br>66<br>67<br>68<br>69<br>70<br>71<br>72<br>73<br>74<br>75</td>
+                        <td class="code-content"><pre><code class="language-php">// POST /api/kebakaran — Lock & Simpan Lokasi Kebakaran Baru
+public function store(Request $request)
+{
+    $validated = $request->validate([
+        'lat' => 'required|numeric',
+        'lng' => 'required|numeric',
+        'nama_lokasi' => 'nullable|string|max:150',
+        'catatan' => 'nullable|string',
+        'nama_pelapor' => 'nullable|string|max:150',
+        'no_hp_pelapor' => 'nullable|string|max:30',
+        'dari_callcenter' => 'nullable|boolean',
+    ]);
+
+    $namaLokasi = $validated['nama_lokasi'] ?? ('Lokasi Kebakaran (' . number_format($validated['lat'], 4) . ', ' . number_format($validated['lng'], 4) . ')');
+
+    $id = DB::table('kebakaran')->insertGetId([
+        'nama_lokasi' => $namaLokasi,
+        'status' => 'Dalam Proses',
+        'is_locked' => true,
+        'is_history' => false,
+        'catatan' => $validated['catatan'] ?? null,
+        'nama_pelapor' => $validated['nama_pelapor'] ?? null,
+        'no_hp_pelapor' => $validated['no_hp_pelapor'] ?? null,
+        'dari_callcenter' => $validated['dari_callcenter'] ?? false,
+        'geom' => DB::raw("ST_SetSRID(ST_MakePoint({$validated['lng']}, {$validated['lat']}), 4326)"),
+        'created_at' => now(),
+        'updated_at' => now(),
+    ]);
+
+    return response()->json(['message' => 'Lokasi kebakaran berhasil dikunci', 'id' => $id], 201);
+}</code></pre></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="vscode-statusbar">
+                <span>UTF-8 &nbsp;&nbsp; PHP &nbsp;&nbsp; Incident Logger</span>
+                <span>Ln 48-75, Col 1</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LISTING 3.5: BUFFER ANALYST 150M -->
+    <!-- ========================================== -->
+    <div class="snippet-wrapper">
+        <div class="snippet-caption">
+            <span class="badge">Listing 3.5</span>
+            <span>Analisis Buffer Jangkauan 150 Meter (SNI 03-1745-2000)</span>
+        </div>
+        <div class="vscode-window">
+            <div class="vscode-titlebar">
+                <div class="window-controls">
+                    <span class="control-dot dot-red"></span>
+                    <span class="control-dot dot-yellow"></span>
+                    <span class="control-dot dot-green"></span>
+                </div>
+                <div class="window-title">peta.blade.php — sig-hidran-sumedang — Visual Studio Code</div>
+                <div style="width: 50px;"></div>
+            </div>
+            <div class="vscode-tabs">
+                <div class="vscode-tab">
+                    <span class="file-icon-js">JS</span>
+                    <span>peta.blade.php</span>
+                </div>
+            </div>
+            <div class="vscode-breadcrumb">resources &gt; views &gt; peta.blade.php &gt; &lt;script&gt; &gt; bufferAnalyst</div>
+            <div class="vscode-editor">
+                <table class="code-table">
+                    <tr>
+                        <td class="line-numbers">182<br>183<br>184<br>185<br>...<br>307<br>308<br>309<br>310<br>311<br>312<br>313<br>314<br>315<br>316<br>317<br>318</td>
+                        <td class="code-content"><pre><code class="language-javascript">const warnaStatus = { Aktif: '#16A34A', Rusak: '#DC2626', Perbaikan: '#F0A202' };
+const RADIUS_COVERAGE = 150; // meter, sesuai standar SNI 03-1745-2000
+let coverageLayer = L.layerGroup(); // ditambahkan ke peta saat toggle aktif
+
+// Lingkaran coverage hanya untuk hidran berstatus Aktif
+if (hidran.status === 'Aktif') {
+    L.circle([lat, lng], {
+        radius: RADIUS_COVERAGE,
+        color: '#16A34A',
+        weight: 1.5,
+        fillColor: '#16A34A',
+        fillOpacity: 0.12,
+        dashArray: '4,4'
+    }).addTo(coverageLayer);
+}</code></pre></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="vscode-statusbar">
+                <span>UTF-8 &nbsp;&nbsp; JavaScript &nbsp;&nbsp; Leaflet.js</span>
+                <span>Buffer Analysis (150m)</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LISTING 3.6: POINT-IN-POLYGON (RAY CASTING) -->
+    <!-- ========================================== -->
+    <div class="snippet-wrapper">
+        <div class="snippet-caption">
+            <span class="badge">Listing 3.6</span>
+            <span>Algoritma Ray-Casting untuk Deteksi Zona Rawan Padat Penduduk</span>
+        </div>
+        <div class="vscode-window">
+            <div class="vscode-titlebar">
+                <div class="window-controls">
+                    <span class="control-dot dot-red"></span>
+                    <span class="control-dot dot-yellow"></span>
+                    <span class="control-dot dot-green"></span>
+                </div>
+                <div class="window-title">cari-terdekat.blade.php — sig-hidran-sumedang — Visual Studio Code</div>
+                <div style="width: 50px;"></div>
+            </div>
+            <div class="vscode-tabs">
+                <div class="vscode-tab">
+                    <span class="file-icon-js">JS</span>
+                    <span>cari-terdekat.blade.php</span>
+                </div>
+            </div>
+            <div class="vscode-breadcrumb">resources &gt; views &gt; cari-terdekat.blade.php &gt; isPointInPolygon()</div>
+            <div class="vscode-editor">
+                <table class="code-table">
+                    <tr>
+                        <td class="line-numbers">494<br>495<br>496<br>497<br>498<br>499<br>500<br>501<br>502<br>503<br>504<br>505<br>506<br>507<br>508<br>509<br>510<br>511<br>512<br>513<br>514<br>515<br>516<br>517</td>
+                        <td class="code-content"><pre><code class="language-javascript">// Ray-casting Point in Polygon Algorithm
+function isPointInPolygon(lat, lng, polygon) {
+    let x = lat, y = lng;
+    let inside = false;
+    for (let i = 0, j = polygon.length - 1; i < polygon.length; j = i++) {
+        let xi = polygon[i][0], yi = polygon[i][1];
+        let xj = polygon[j][0], yj = polygon[j][1];
+        let intersect = ((yi > y) !== (yj > y))
+            && (x < (xj - xi) * (y - yi) / (yj - yi) + xi);
+        if (intersect) inside = !inside;
+    }
+    return inside;
+}
+
+// Cek apakah koordinat berada di dalam salah satu zona padat
+function dapatkanZonaPadatTerpilih(lat, lng) {
+    let terpilih = [];
+    zonaPadatList.forEach(z => {
+        if (isPointInPolygon(lat, lng, z.coords)) {
+            terpilih.push(z.nama);
+        }
+    });
+    return terpilih;
+}</code></pre></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="vscode-statusbar">
+                <span>UTF-8 &nbsp;&nbsp; JavaScript &nbsp;&nbsp; Ray-Casting</span>
+                <span>Ln 494-517, Col 1</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LISTING 3.7: OSRM ROUTING MACHINE -->
+    <!-- ========================================== -->
+    <div class="snippet-wrapper">
+        <div class="snippet-caption">
+            <span class="badge">Listing 3.7</span>
+            <span>Perhitungan Jarak Jaringan Jalan & Estimasi Waktu Tempuh (OSRM)</span>
+        </div>
+        <div class="vscode-window">
+            <div class="vscode-titlebar">
+                <div class="window-controls">
+                    <span class="control-dot dot-red"></span>
+                    <span class="control-dot dot-yellow"></span>
+                    <span class="control-dot dot-green"></span>
+                </div>
+                <div class="window-title">cari-terdekat.blade.php — sig-hidran-sumedang — Visual Studio Code</div>
+                <div style="width: 50px;"></div>
+            </div>
+            <div class="vscode-tabs">
+                <div class="vscode-tab">
+                    <span class="file-icon-js">JS</span>
+                    <span>cari-terdekat.blade.php</span>
+                </div>
+            </div>
+            <div class="vscode-breadcrumb">resources &gt; views &gt; cari-terdekat.blade.php &gt; gambarRuteManual()</div>
+            <div class="vscode-editor">
+                <table class="code-table">
+                    <tr>
+                        <td class="line-numbers">867<br>868<br>869<br>870<br>...<br>889<br>890<br>891<br>892<br>893<br>...<br>904<br>905<br>906<br>907<br>908<br>909<br>910</td>
+                        <td class="code-content"><pre><code class="language-javascript">function gambarRuteManual(index) {
+    const h = window.currentHidranData[index];
+    const latAsal = window.currentLatAsal;
+    const lngAsal = window.currentLngAsal;
+
+    // Buat routing baru dengan profil mobil pemadam (OSRM: car/driving)
+    routingControl = L.Routing.control({
+        waypoints: [
+            L.latLng(latAsal, lngAsal),
+            L.latLng(h.lat, h.lng)
+        ],
+        routeWhileDragging: false,
+        lineOptions: {
+            styles: [{color: '#C1272D', opacity: 0.9, weight: 4}]
+        },
+        createMarker: function() { return null; }
+    }).addTo(map);
+
+    routingControl.on('routesfound', function(e) {
+        const routes = e.routes;
+        const summary = routes[0].summary;
+        const jarakKm = (summary.totalDistance / 1000).toFixed(2);
+        const waktuMenit = Math.round(summary.totalTime / 60);
+    });
+}</code></pre></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="vscode-statusbar">
+                <span>UTF-8 &nbsp;&nbsp; JavaScript &nbsp;&nbsp; OSRM Network Routing</span>
+                <span>Network Distance</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LISTING 3.8: REVERSE GEOCODING NOMINATIM -->
+    <!-- ========================================== -->
+    <div class="snippet-wrapper">
+        <div class="snippet-caption">
+            <span class="badge">Listing 3.8</span>
+            <span>Konversi Koordinat ke Alamat Otomatis (Nominatim API)</span>
+        </div>
+        <div class="vscode-window">
+            <div class="vscode-titlebar">
+                <div class="window-controls">
+                    <span class="control-dot dot-red"></span>
+                    <span class="control-dot dot-yellow"></span>
+                    <span class="control-dot dot-green"></span>
+                </div>
+                <div class="window-title">cari-terdekat.blade.php — sig-hidran-sumedang — Visual Studio Code</div>
+                <div style="width: 50px;"></div>
+            </div>
+            <div class="vscode-tabs">
+                <div class="vscode-tab">
+                    <span class="file-icon-js">JS</span>
+                    <span>cari-terdekat.blade.php</span>
+                </div>
+            </div>
+            <div class="vscode-breadcrumb">resources &gt; views &gt; cari-terdekat.blade.php &gt; reverseGeocode()</div>
+            <div class="vscode-editor">
+                <table class="code-table">
+                    <tr>
+                        <td class="line-numbers">600<br>601<br>602<br>603<br>604<br>605<br>606<br>607<br>608<br>609<br>610<br>611<br>612<br>613<br>614<br>615<br>616<br>617<br>618</td>
+                        <td class="code-content"><pre><code class="language-javascript">function reverseGeocode(lat, lng, callback) {
+    const url = `https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lng}&addressdetails=1&accept-language=id`;
+    fetch(url, { headers: { 'Accept-Language': 'id' } })
+        .then(r => r.json())
+        .then(data => {
+            const a = data.address || {};
+            const addr = {
+                displayName : data.display_name || '',
+                jalan       : a.road || a.pedestrian || a.footway || a.path || '',
+                gedung      : a.amenity || a.building || a.shop || a.office || '',
+                kelurahan   : a.village || a.suburb || a.neighbourhood || '',
+                kecamatan   : a.city_district || a.town || a.municipality || '',
+                kabupaten   : a.city || a.county || a.state_district || '',
+                provinsi    : a.state || '',
+                kodePos     : a.postcode || ''
+            };
+            callback(addr);
+        })
+        .catch(() => callback(null));
+}</code></pre></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="vscode-statusbar">
+                <span>UTF-8 &nbsp;&nbsp; JavaScript &nbsp;&nbsp; Nominatim API</span>
+                <span>Reverse Geocoding</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- LISTING 3.9: AUTHENTICATION & MIDDLEWARE -->
+    <!-- ========================================== -->
+    <div class="snippet-wrapper">
+        <div class="snippet-caption">
+            <span class="badge">Listing 3.9</span>
+            <span>Pengaturan Middleware Keamanan & Autentikasi Admin</span>
+        </div>
+        <div class="vscode-window">
+            <div class="vscode-titlebar">
+                <div class="window-controls">
+                    <span class="control-dot dot-red"></span>
+                    <span class="control-dot dot-yellow"></span>
+                    <span class="control-dot dot-green"></span>
+                </div>
+                <div class="window-title">web.php — sig-hidran-sumedang — Visual Studio Code</div>
+                <div style="width: 50px;"></div>
+            </div>
+            <div class="vscode-tabs">
+                <div class="vscode-tab">
+                    <span class="file-icon-php">PHP</span>
+                    <span>web.php</span>
+                </div>
+            </div>
+            <div class="vscode-breadcrumb">routes &gt; web.php</div>
+            <div class="vscode-editor">
+                <table class="code-table">
+                    <tr>
+                        <td class="line-numbers">27<br>28<br>29<br>30<br>31<br>32<br>33<br>34<br>35<br>36<br>37<br>38</td>
+                        <td class="code-content"><pre><code class="language-php">Route::get('/login', [AuthController::class, 'showLogin'])->name('login');
+Route::post('/login', [AuthController::class, 'login']);
+Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
+
+Route::middleware('auth')->group(function () {
+    Route::get('/kelola', function () {
+        return view('kelola');
+    });
+    Route::get('/call-center', function () {
+        return view('call-center');
+    });
+});</code></pre></td>
+                    </tr>
+                </table>
+            </div>
+            <div class="vscode-statusbar">
+                <span>UTF-8 &nbsp;&nbsp; PHP &nbsp;&nbsp; Auth Middleware</span>
+                <span>Ln 27-38, Col 1</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Inisialisasi highlight.js untuk pewarnaan sintaksis VS Code
+        hljs.highlightAll();
+    </script>
+</body>
+</html>

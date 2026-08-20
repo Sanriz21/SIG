@@ -15,6 +15,9 @@ class HidranController extends Controller
             ->select(
                 'id',
                 'nama_hidran',
+                'alamat',
+                'jenis_hidran',
+                'keterangan',
                 'status',
                 'debit_air',
                 DB::raw('ST_X(geom) as lng'),
@@ -30,6 +33,9 @@ class HidranController extends Controller
     {
         $validated = $request->validate([
             'nama_hidran' => 'required|string|max:100',
+            'alamat' => 'nullable|string|max:255',
+            'jenis_hidran' => 'nullable|string|max:50',
+            'keterangan' => 'nullable|string',
             'status' => 'required|string|max:20',
             'debit_air' => 'nullable|numeric',
             'lat' => 'required|numeric',
@@ -38,6 +44,9 @@ class HidranController extends Controller
 
         $id = DB::table('hidran')->insertGetId([
             'nama_hidran' => $validated['nama_hidran'],
+            'alamat' => $validated['alamat'] ?? null,
+            'jenis_hidran' => $validated['jenis_hidran'] ?? null,
+            'keterangan' => $validated['keterangan'] ?? null,
             'status' => $validated['status'],
             'debit_air' => $validated['debit_air'] ?? null,
             'geom' => DB::raw("ST_SetSRID(ST_MakePoint({$validated['lng']}, {$validated['lat']}), 4326)"),
@@ -53,7 +62,7 @@ class HidranController extends Controller
     {
         $hidran = DB::table('hidran')
             ->select(
-                'id', 'nama_hidran', 'status', 'debit_air',
+                'id', 'nama_hidran', 'alamat', 'jenis_hidran', 'keterangan', 'status', 'debit_air',
                 DB::raw('ST_X(geom) as lng'),
                 DB::raw('ST_Y(geom) as lat')
             )
@@ -72,13 +81,16 @@ class HidranController extends Controller
     {
         $validated = $request->validate([
             'nama_hidran' => 'sometimes|string|max:100',
+            'alamat' => 'nullable|string|max:255',
+            'jenis_hidran' => 'nullable|string|max:50',
+            'keterangan' => 'nullable|string',
             'status' => 'sometimes|string|max:20',
             'debit_air' => 'nullable|numeric',
             'lat' => 'sometimes|numeric',
             'lng' => 'sometimes|numeric',
         ]);
 
-        $updateData = collect($validated)->only(['nama_hidran', 'status', 'debit_air'])->toArray();
+        $updateData = collect($validated)->only(['nama_hidran', 'alamat', 'jenis_hidran', 'keterangan', 'status', 'debit_air'])->toArray();
         $updateData['updated_at'] = now();
 
         if (isset($validated['lat']) && isset($validated['lng'])) {
@@ -111,10 +123,11 @@ class HidranController extends Controller
 
         $hidran = DB::table('hidran')
             ->select(
-                'id', 'nama_hidran', 'status', 'debit_air',
+                'id', 'nama_hidran', 'alamat', 'jenis_hidran', 'keterangan', 'status', 'debit_air',
                 DB::raw('ST_X(geom) as lng'),
                 DB::raw('ST_Y(geom) as lat'),
-                DB::raw("ROUND(ST_Distance(geom::geography, ST_SetSRID(ST_MakePoint($lng, $lat), 4326)::geography)::numeric, 1) as jarak_meter")
+                DB::raw("ROUND(ST_Distance(geom::geography, ST_SetSRID(ST_MakePoint($lng, $lat),
+                 4326)::geography)::numeric, 1) as jarak_meter")
             )
             ->orderBy('jarak_meter', 'asc')
             ->limit(5)

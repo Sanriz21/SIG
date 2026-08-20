@@ -5,337 +5,329 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Login Admin — SIGADAM Sumedang</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
     <style>
         :root {
-            --merah: #C1272D;
-            --merah-dark: #8F1D22;
-            --merah-bright: #E8383E;
-            --amber: #F0A202;
-            --air: #7DD3FC;
-            --malam: #0B1220;
-            --malam-2: #131C2E;
-            --abu-gelap: #1F2933;
-            --abu: #52606D;
-            --white: #FFFFFF;
+            --primary: #DC2626;
+            --primary-hover: #B91C1C;
+            --text-main: #111827;
+            --text-muted: #4B5563;
         }
+        
         * { box-sizing: border-box; }
-        html, body { height: 100%; }
+        
         body {
             margin: 0;
             font-family: 'Inter', sans-serif;
-        }
-
-        /* ===== STAGE FULL-BLEED (background animasi satu layar penuh) ===== */
-        .stage {
-            position: relative;
-            min-height: 100vh;
-            overflow: hidden;
-            background:
-                radial-gradient(ellipse 1100px 600px at 50% -10%, rgba(232,56,62,0.22), transparent),
-                linear-gradient(180deg, var(--malam) 0%, var(--malam-2) 55%, #1A2438 100%);
+            color: var(--text-main);
+            height: 100vh;
             display: flex;
-            flex-direction: column;
-            justify-content: flex-end;
-        }
-        .stars { position: absolute; inset: 0; }
-        .stars span {
-            position: absolute; width: 2px; height: 2px; background: white; border-radius: 50%;
-            opacity: 0.5; animation: twinkle 3s ease-in-out infinite;
-        }
-        @keyframes twinkle { 0%,100% { opacity: 0.15; } 50% { opacity: 0.75; } }
-
-        .stage-brand {
-            position: absolute; top: 28px; left: 40px; z-index: 20;
-            display: flex; align-items: center; gap: 10px; color: white;
-        }
-        .stage-brand .icon { font-size: 22px; }
-        .stage-brand .title { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 16px; }
-        .stage-brand .subtitle { font-size: 10.5px; opacity: 0.65; }
-
-        .skyline { position: absolute; bottom: 84px; left: 0; right: 0; height: 150px; z-index: 2; opacity: 0.45; }
-        .skyline svg { width: 100%; height: 100%; }
-
-        /* Jalan */
-        .road { position: relative; height: 84px; background: #0A0F1A; z-index: 3; overflow: hidden; }
-        .road::before {
-            content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 3px;
-            background: repeating-linear-gradient(90deg, #3A4356 0 28px, transparent 28px 56px);
-            transform: translateY(-50%);
-            animation: road-move 1.2s linear infinite;
-        }
-        @keyframes road-move { from { background-position-x: 0; } to { background-position-x: -56px; } }
-
-        /* Hidran */
-        .hydrant-wrap {
-            position: absolute; bottom: 84px; z-index: 4;
-            filter: drop-shadow(0 6px 14px rgba(0,0,0,0.5));
-            animation: hydrant-sway 3.4s ease-in-out infinite;
-            transform-origin: bottom center;
-        }
-        @keyframes hydrant-sway { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(0.8deg); } }
-        .hydrant-wrap svg { width: 62px; height: auto; display: block; }
-        .cap-light { animation: cap-pulse 1.6s ease-in-out infinite; transform-origin: center; }
-        @keyframes cap-pulse {
-            0%, 100% { opacity: 0.55; filter: drop-shadow(0 0 2px var(--amber)); }
-            50% { opacity: 1; filter: drop-shadow(0 0 9px var(--amber)); }
+            align-items: center;
+            justify-content: center;
+            
+            /* Menjadikan foto sebagai background full-screen */
+            background-image: url('/images/bg-login.png');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+            position: relative;
         }
 
-        .water-drop {
-            position: absolute; bottom: 118px; z-index: 4;
-            width: 6px; height: 6px; border-radius: 50%; background: var(--air);
-            opacity: 0; animation: arc 1.9s cubic-bezier(.35,.6,.4,1) infinite;
-        }
-        @keyframes arc {
-            0%   { transform: translate(0, 0) scale(1); opacity: 0; }
-            8%   { opacity: 0.9; }
-            55%  { transform: translate(46px, -32px) scale(0.85); opacity: 0.9; }
-            100% { transform: translate(92px, 28px) scale(0.4); opacity: 0; }
-        }
-        .water-drop:nth-child(2) { animation-delay: 0.28s; }
-        .water-drop:nth-child(3) { animation-delay: 0.56s; }
-        .water-drop:nth-child(4) { animation-delay: 0.84s; }
-
-        /* Mobil damkar */
-        .truck-track { position: absolute; bottom: 84px; left: 0; right: 0; height: 66px; z-index: 5; }
-        .truck {
-            position: absolute; bottom: 0; width: 172px;
-            animation: drive 11s ease-in-out infinite;
-        }
-        .truck-bounce { animation: bounce 0.42s ease-in-out infinite; transform-origin: bottom center; }
-        @keyframes bounce {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-2px); }
-        }
-        .truck svg { width: 100%; height: auto; display: block; }
-        @keyframes drive {
-            0%   { left: -190px; }
-            92%  { left: 105%; }
-            100% { left: 105%; }
-        }
-        .wheel { animation: spin 0.45s linear infinite; transform-origin: center; }
-        @keyframes spin { to { transform: rotate(360deg); } }
-        .beacon-red { animation: beacon-red 0.9s ease-in-out infinite; }
-        .beacon-blue { animation: beacon-blue 0.9s ease-in-out infinite 0.45s; }
-        @keyframes beacon-red { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; filter: drop-shadow(0 0 5px #ff5b5b); } }
-        @keyframes beacon-blue { 0%, 100% { opacity: 0.25; } 50% { opacity: 1; filter: drop-shadow(0 0 5px #5bb8ff); } }
-        .headlight-beam { animation: beam-flicker 2.6s ease-in-out infinite; }
-        @keyframes beam-flicker { 0%, 100% { opacity: 0.3; } 50% { opacity: 0.55; } }
-        .smoke { animation: smoke-rise 2.4s ease-out infinite; transform-origin: center; }
-        .smoke:nth-child(2) { animation-delay: 0.8s; }
-        .smoke:nth-child(3) { animation-delay: 1.6s; }
-        @keyframes smoke-rise {
-            0%   { transform: translate(0,0) scale(0.5); opacity: 0.45; }
-            100% { transform: translate(-14px,-16px) scale(1.3); opacity: 0; }
+        /* Overlay gelap agar form tetap terbaca jelas */
+        body::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.75) 0%, rgba(0, 0, 0, 0.4) 100%);
+            z-index: 1;
         }
 
-        .stage-caption {
-            position: relative; z-index: 5; padding: 16px 40px 22px; color: rgba(255,255,255,0.5);
-            font-size: 11px; font-family: 'JetBrains Mono', monospace;
+        /* Elemen Dekoratif: Grid Pattern Halus di Background */
+        body::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 30px 30px;
+            z-index: 2;
+            pointer-events: none;
         }
 
-        /* ===== KARTU LOGIN — DI TENGAH LAYAR, KACA BURAM ===== */
-        .login-overlay {
-            position: absolute; inset: 0; z-index: 15;
-            display: flex; align-items: center; justify-content: center;
-            padding: 24px;
-        }
-        .login-card {
-            background: rgba(255,255,255,0.92);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border-radius: 20px;
-            padding: 42px 36px;
+        .login-wrapper {
+            position: relative;
+            z-index: 10;
             width: 100%;
-            max-width: 380px;
-            box-shadow: 0 40px 80px -20px rgba(0,0,0,0.55), 0 1px 0 rgba(255,255,255,0.4) inset;
-            border: 1px solid rgba(255,255,255,0.5);
+            max-width: 400px;
+            padding: 24px;
+            animation: fadeIn 0.8s cubic-bezier(0.16, 1, 0.3, 1);
         }
 
-        .login-header { text-align: center; margin-bottom: 26px; }
-        .login-header .badge-icon {
-            width: 54px; height: 54px; border-radius: 14px; margin: 0 auto 14px;
-            background: linear-gradient(145deg, var(--merah-bright), var(--merah-dark));
-            display: flex; align-items: center; justify-content: center; font-size: 25px;
-            box-shadow: 0 10px 20px -6px rgba(193,39,45,0.5);
+        /* Elemen Dekoratif: Cahaya (Glow) di belakang kartu */
+        .login-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -20px;
+            left: -20px;
+            width: 150px;
+            height: 150px;
+            background: rgba(220, 38, 38, 0.3);
+            filter: blur(50px);
+            border-radius: 50%;
+            z-index: -1;
         }
-        .login-header h1 {
-            font-family: 'Poppins', sans-serif; font-size: 19px; font-weight: 700;
-            margin: 0 0 4px; color: var(--abu-gelap);
+        .login-wrapper::after {
+            content: '';
+            position: absolute;
+            bottom: -20px;
+            right: -20px;
+            width: 180px;
+            height: 180px;
+            background: rgba(245, 158, 11, 0.2); /* Cahaya kuning/oranye halus */
+            filter: blur(60px);
+            border-radius: 50%;
+            z-index: -1;
         }
-        .login-header p { font-size: 12.5px; color: var(--abu); margin: 0; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* CLEAR UI / GLASSMORPHISM */
+        .login-card {
+            background: rgba(255, 255, 255, 0.88); /* Sedikit lebih terang */
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Elemen Dekoratif: Garis aksen di atas kartu */
+        .login-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0;
+            height: 5px;
+            background: linear-gradient(90deg, var(--primary), #F59E0B);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 32px;
+            position: relative;
+        }
+
+        .brand .logo-container {
+            width: 100px; /* Ukuran diperbesar agar lebih proporsional */
+            height: 100px;
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            mix-blend-mode: multiply; /* Menghilangkan background putih dari logo */
+        }
+
+        .brand .logo-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            filter: drop-shadow(0 4px 8px rgba(0,0,0,0.08));
+        }
+
+        .brand h1 {
+            font-family: 'Poppins', sans-serif;
+            font-size: 24px;
+            font-weight: 800;
+            margin: 0;
+            color: var(--text-main);
+            letter-spacing: -0.5px;
+        }
+
+        .brand p {
+            font-size: 14px;
+            color: var(--text-muted);
+            margin: 4px 0 0;
+            font-weight: 500;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 13px;
+            font-weight: 600;
+            color: var(--text-main);
+            margin-bottom: 8px;
+        }
+
+        .input-wrapper {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 16px;
+            opacity: 0.5;
+            transition: opacity 0.2s, color 0.2s;
+        }
+
+        .form-control {
+            width: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            border: 1.5px solid rgba(229, 231, 235, 1);
+            color: var(--text-main);
+            padding: 14px 16px 14px 44px;
+            border-radius: 12px;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+
+        .form-control::placeholder {
+            color: #9CA3AF;
+        }
+
+        .form-control:focus {
+            outline: none;
+            background: #FFFFFF;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(220, 38, 38, 0.15);
+        }
+
+        .form-control:focus + .input-icon,
+        .form-control:focus ~ .input-icon {
+            opacity: 1;
+            color: var(--primary);
+        }
+
+        .btn-login {
+            width: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, #991B1B 100%);
+            color: white;
+            border: none;
+            padding: 14px;
+            font-size: 15px;
+            font-weight: 600;
+            font-family: 'Inter', sans-serif;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-top: 12px;
+            box-shadow: 0 4px 12px rgba(220, 38, 38, 0.25);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Efek kilauan halus pada tombol */
+        .btn-login::after {
+            content: '';
+            position: absolute;
+            top: 0; left: -100%;
+            width: 50%; height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.2), transparent);
+            transform: skewX(-20deg);
+            transition: 0.5s;
+        }
+
+        .btn-login:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(220, 38, 38, 0.35);
+        }
+        
+        .btn-login:hover::after {
+            left: 150%;
+        }
+
+        .btn-login:active {
+            transform: translateY(0);
+        }
 
         .alert-error {
-            background: #FEE2E2; color: #991B1B; border-left: 4px solid #DC2626;
-            padding: 10px 12px; border-radius: 8px; font-size: 12.5px; margin-bottom: 16px;
+            background: rgba(254, 242, 242, 0.95);
+            border-left: 4px solid var(--primary);
+            color: #991B1B;
+            padding: 12px 16px;
+            border-radius: 8px;
+            font-size: 13px;
+            margin-bottom: 24px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            border: 1px solid rgba(220, 38, 38, 0.1);
         }
-
-        label { display: block; font-size: 12px; font-weight: 600; color: var(--abu-gelap); margin-top: 15px; letter-spacing: 0.01em; }
-        .input-wrap { position: relative; margin-top: 6px; }
-        .input-wrap span {
-            position: absolute; left: 12px; top: 50%; transform: translateY(-50%);
-            font-size: 14px; opacity: 0.55;
-        }
-        input {
-            width: 100%; padding: 10px 12px 10px 34px;
-            border: 1.5px solid #E4E7EB; border-radius: 9px;
-            font-family: 'Inter', sans-serif; font-size: 13.5px;
-            background: rgba(255,255,255,0.7);
-            transition: border-color 0.15s, box-shadow 0.15s;
-        }
-        input:focus { outline: none; border-color: var(--merah); box-shadow: 0 0 0 3px rgba(193,39,45,0.12); }
-
-        button {
-            width: 100%; margin-top: 24px; padding: 12px; border: none; border-radius: 9px;
-            background: linear-gradient(135deg, var(--merah-bright), var(--merah-dark));
-            color: white; font-weight: 600; font-size: 14px; cursor: pointer;
-            box-shadow: 0 10px 20px -8px rgba(193,39,45,0.55);
-            transition: transform 0.12s ease, box-shadow 0.12s ease;
-        }
-        button:hover { transform: translateY(-1px); box-shadow: 0 14px 24px -8px rgba(193,39,45,0.6); }
-        button:active { transform: translateY(0px); }
 
         .back-link {
-            display: block; text-align: center; margin-top: 20px;
-            font-size: 12.5px; color: var(--abu); text-decoration: none;
+            display: block;
+            text-align: center;
+            margin-top: 28px;
+            color: var(--text-muted);
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+            transition: color 0.2s;
         }
-        .back-link:hover { text-decoration: underline; }
+
+        .back-link:hover {
+            color: var(--text-main);
+        }
     </style>
 </head>
 <body>
-    <div class="stage">
-        <div class="stars" id="stars"></div>
-
-        <div class="stage-brand">
-            <span class="icon">🚒</span>
-            <div>
-                <div class="title">SIGADAM</div>
-                <div class="subtitle">Damkar Kab. Sumedang</div>
-            </div>
-        </div>
-
-        <div class="skyline">
-            <svg viewBox="0 0 1200 150" preserveAspectRatio="none">
-                <rect x="20" y="60" width="40" height="90" fill="#1A2438"/>
-                <rect x="70" y="30" width="34" height="120" fill="#1A2438"/>
-                <rect x="115" y="70" width="46" height="80" fill="#1A2438"/>
-                <rect x="200" y="90" width="36" height="60" fill="#1A2438"/>
-                <rect x="900" y="50" width="38" height="100" fill="#1A2438"/>
-                <rect x="950" y="20" width="30" height="130" fill="#1A2438"/>
-                <rect x="995" y="65" width="50" height="85" fill="#1A2438"/>
-                <rect x="1050" y="40" width="30" height="110" fill="#1A2438"/>
-                <rect x="1120" y="75" width="40" height="75" fill="#1A2438"/>
-            </svg>
-        </div>
-
-        <div class="truck-track">
-            <div class="truck">
-                <div class="truck-bounce">
-                <svg viewBox="0 0 172 66" xmlns="http://www.w3.org/2000/svg">
-                    <ellipse cx="86" cy="60" rx="75" ry="4" fill="black" opacity="0.35"/>
-
-                    <!-- asap knalpot -->
-                    <circle class="smoke" cx="14" cy="40" r="3.5" fill="#9AA5B5"/>
-                    <circle class="smoke" cx="14" cy="40" r="3.5" fill="#9AA5B5"/>
-                    <circle class="smoke" cx="14" cy="40" r="3.5" fill="#9AA5B5"/>
-
-                    <!-- tangga di atap -->
-                    <rect x="24" y="10" width="66" height="4" rx="1" fill="#E4E7EB"/>
-                    <rect x="24" y="10" width="4" height="10" fill="#E4E7EB"/>
-                    <rect x="86" y="10" width="4" height="10" fill="#E4E7EB"/>
-                    <rect x="55" y="10" width="4" height="10" fill="#E4E7EB"/>
-
-                    <!-- badan utama -->
-                    <rect x="16" y="22" width="140" height="26" rx="4" fill="#C1272D"/>
-                    <rect x="16" y="22" width="140" height="7" fill="#8F1D22"/>
-                    <rect x="18" y="32" width="60" height="4" fill="#F0A202"/>
-
-                    <!-- kabin -->
-                    <path d="M112 10 h34 a4 4 0 0 1 4 4 v18 h-42 v-18 a4 4 0 0 1 4 -4 z" fill="#DA2E34"/>
-                    <rect x="118" y="16" width="26" height="10" rx="1" fill="#9AD8F0" opacity="0.9"/>
-
-                    <!-- lampu sirine -->
-                    <rect class="beacon-red" x="118" y="4" width="9" height="6" rx="2" fill="#ff5b5b"/>
-                    <rect class="beacon-blue" x="131" y="4" width="9" height="6" rx="2" fill="#5bb8ff"/>
-
-                    <!-- lampu depan -->
-                    <circle cx="153" cy="24" r="3" fill="#FFE9A8" class="headlight-beam"/>
-                    <polygon class="headlight-beam" points="153,24 190,14 190,36" fill="#FFE9A8" opacity="0.22"/>
-
-                    <!-- roda -->
-                    <circle class="wheel" cx="42" cy="52" r="11" fill="#1F2933"/>
-                    <circle cx="42" cy="52" r="4.5" fill="#8A94A3"/>
-                    <circle class="wheel" cx="122" cy="52" r="11" fill="#1F2933"/>
-                    <circle cx="122" cy="52" r="4.5" fill="#8A94A3"/>
-                </svg>
+    <div class="login-wrapper">
+        <div class="login-card">
+            <div class="brand">
+                <div class="logo-container">
+                    <img src="/images/logo-sumedang.png" alt="Logo Sumedang">
                 </div>
+                <h1>Login Admin</h1>
+                <p>Sistem Informasi Damkar Sumedang</p>
             </div>
-        </div>
 
-        <div class="hydrant-wrap" style="right: 14%;">
-            <svg viewBox="0 0 40 70" xmlns="http://www.w3.org/2000/svg">
-                <ellipse cx="20" cy="66" rx="14" ry="3" fill="black" opacity="0.3"/>
-                <rect x="14" y="10" width="12" height="46" rx="4" fill="#C1272D"/>
-                <rect x="16" y="14" width="8" height="38" rx="2" fill="#8F1D22" opacity="0.4"/>
-                <rect x="6" y="24" width="9" height="8" rx="3" fill="#DA2E34"/>
-                <rect x="25" y="24" width="9" height="8" rx="3" fill="#DA2E34"/>
-                <circle class="cap-light" cx="20" cy="8" r="7" fill="var(--amber)"/>
-                <rect x="10" y="52" width="20" height="8" rx="2" fill="#8F1D22"/>
-            </svg>
-        </div>
-        <div class="water-drop" style="right: calc(14% + 58px);"></div>
-        <div class="water-drop" style="right: calc(14% + 58px); bottom: 122px;"></div>
-        <div class="water-drop" style="right: calc(14% + 58px); bottom: 114px;"></div>
-        <div class="water-drop" style="right: calc(14% + 58px); bottom: 120px;"></div>
-
-        <div class="road"></div>
-        <div class="stage-caption">// respon cepat, jangkauan tepat</div>
-
-        <div class="login-overlay">
-            <div class="login-card">
-                <div class="login-header">
-                    <div class="badge-icon">🔥</div>
-                    <h1>Login Admin</h1>
-                    <p>Masuk untuk mengelola data hidran</p>
+            @if ($errors->any())
+                <div class="alert-error">
+                    <span>⚠️</span>
+                    <div>{{ $errors->first() }}</div>
                 </div>
+            @endif
 
-                @if ($errors->any())
-                    <div class="alert-error">
-                        {{ $errors->first() }}
-                    </div>
-                @endif
-
-                <form method="POST" action="/login">
-                    @csrf
+            <form method="POST" action="/login">
+                @csrf
+                <div class="form-group">
                     <label>Email</label>
-                    <div class="input-wrap">
-                        <span>✉️</span>
-                        <input type="email" name="email" value="{{ old('email') }}" placeholder="admin@sigadam.test" required autofocus>
+                    <div class="input-wrapper">
+                        <span class="input-icon">✉️</span>
+                        <input type="email" name="email" class="form-control" value="{{ old('email') }}" placeholder="admin@sigadam.test" required autofocus autocomplete="off">
                     </div>
+                </div>
 
+                <div class="form-group">
                     <label>Password</label>
-                    <div class="input-wrap">
-                        <span>🔒</span>
-                        <input type="password" name="password" placeholder="Masukkan password" required>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" name="password" class="form-control" placeholder="••••••••" required>
                     </div>
+                </div>
 
-                    <button type="submit">Masuk ke Sistem</button>
-                </form>
+                <button type="submit" class="btn-login">
+                    Masuk ke Sistem
+                </button>
+            </form>
 
-                <a href="/" class="back-link">← Kembali ke Beranda</a>
-            </div>
+            <a href="/" class="back-link">← Kembali ke Beranda</a>
         </div>
     </div>
-
-    <script>
-        const starsContainer = document.getElementById('stars');
-        for (let i = 0; i < 50; i++) {
-            const star = document.createElement('span');
-            star.style.left = Math.random() * 100 + '%';
-            star.style.top = Math.random() * 55 + '%';
-            star.style.animationDelay = (Math.random() * 3) + 's';
-            starsContainer.appendChild(star);
-        }
-    </script>
 </body>
 </html>

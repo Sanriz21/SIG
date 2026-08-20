@@ -27,35 +27,52 @@
             color: var(--abu-gelap);
         }
 
-        /* Navbar */
+        /* Navbar — Light, Modern, Soft */
         .navbar {
-            background: var(--merah);
-            color: var(--white);
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(16px) saturate(1.4);
+            -webkit-backdrop-filter: blur(16px) saturate(1.4);
+            color: var(--abu-gelap);
             padding: 14px 24px;
             display: flex;
             align-items: center;
             justify-content: space-between;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+            border-bottom: 1px solid rgba(0,0,0,0.06);
             position: relative;
             z-index: 1100;
         }
         .navbar-brand { display: flex; align-items: center; gap: 10px; }
-        .navbar-brand .icon { font-size: 22px; }
+        .navbar-brand .icon { width: 36px; height: 36px; }
+        .navbar-brand .icon img { width: 100%; height: 100%; object-fit: contain; }
         .navbar-brand .text { line-height: 1.1; }
-        .navbar-brand .title { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 16px; }
-        .navbar-brand .subtitle { font-size: 11px; opacity: 0.85; }
-        .navbar-links { display: flex; gap: 6px; }
+        .navbar-brand .title { font-family: 'Poppins', sans-serif; font-weight: 700; font-size: 16px; color: #1E293B; }
+        .navbar-brand .subtitle { font-size: 11px; color: #64748B; }
+        .navbar-links { display: flex; gap: 4px; align-items: center; }
         .navbar-links a {
-            color: var(--white);
+            color: #475569;
             text-decoration: none;
             font-size: 13px;
-            font-weight: 500;
-            padding: 8px 14px;
-            border-radius: 6px;
-            transition: background 0.15s;
+            font-weight: 600;
+            padding: 8px 16px;
+            border-radius: 8px;
+            transition: all 0.2s ease;
+            position: relative;
         }
-        .navbar-links a:hover { background: rgba(255,255,255,0.15); }
-        .navbar-links a.active { background: var(--white); color: var(--merah); font-weight: 600; }
+        .navbar-links a:hover {
+            color: #1E293B;
+            background: rgba(0,0,0,0.04);
+        }
+        .navbar-links a.active {
+            background: #1E3A8A;
+            color: #fff;
+            font-weight: 600;
+            box-shadow: 0 2px 10px rgba(30, 58, 138, 0.25);
+        }
+        .navbar-links a.active:hover {
+            background: #1E40AF;
+            color: #fff;
+        }
 
         #map { height: calc(100vh - 58px); width: 100%; }
 
@@ -104,19 +121,31 @@
 <body>
     <nav class="navbar">
         <div class="navbar-brand">
-            <span class="icon">🚒</span>
+            <span class="icon"><img src="/images/logo-sumedang.png" alt="Logo Sumedang"></span>
             <div class="text">
                 <div class="title">SIGADAM</div>
                 <div class="subtitle">SIG Hidran — Damkar Kab. Sumedang</div>
             </div>
         </div>
-        <div class="navbar-links">
-            <a href="/">Beranda</a>
-            <a href="/peta" class="active">Peta Sebaran</a>
-            <a href="/cari-terdekat">Cari Terdekat</a>
-            <a href="/kelola">Kelola Data</a>
-        </div>
-    </nav>
+    <div class="navbar-links">
+        <a href="/" class="{{ request()->is('/') ? 'active' : '' }}">Beranda</a>
+        <a href="/dashboard" class="{{ request()->is('dashboard') ? 'active' : '' }}">Dasbor</a>
+        <a href="/peta" class="{{ request()->is('peta') ? 'active' : '' }}">Peta</a>
+        <a href="/cari-terdekat" class="{{ request()->is('cari-terdekat') ? 'active' : '' }}">Laporan Kejadian</a>
+        <a href="/kelola" class="{{ request()->is('kelola') ? 'active' : '' }}">Kelola Data</a>
+        <a href="/call-center" class="{{ request()->is('call-center') ? 'active' : '' }}">Pusat Panggilan</a>
+        <a href="#" onclick="openFaqModal(); return false;" title="Pertanyaan yang Sering Diajukan" class="faq-question-btn">?</a>
+        
+        @auth
+        <form action="/logout" method="POST" style="margin:0; display:inline;">
+            @csrf
+            <button type="submit" style="color:#DC2626; font-weight:600; font-size:13px; border:none; background:transparent; cursor:pointer; padding:7px 14px; font-family:inherit; transition:all .2s;" onmouseover="this.style.background='#FEE2E2'; this.style.borderRadius='8px';" onmouseout="this.style.background='transparent';">Keluar</button>
+        </form>
+        @else
+        <a href="/login" style="background:#2563EB; color:white; border-radius:8px;">Masuk</a>
+        @endauth
+    </div>
+</nav>
 
     <div class="info-box">
         <strong>Peta Sebaran Hidran</strong>
@@ -135,6 +164,9 @@
         <div><span class="dot" style="background:#16A34A"></span> Aktif</div>
         <div><span class="dot" style="background:#DC2626"></span> Rusak</div>
         <div><span class="dot" style="background:#F0A202"></span> Perbaikan</div>
+        <div style="margin-top: 8px; border-top: 1px solid #E2E8F0; padding-top: 6px; display: flex; align-items: center; gap: 6px;">
+            <span style="display:inline-block; width:16px; height:10px; background:rgba(239, 68, 68, 0.15); border:1px dashed #EF4444; border-radius:2px;"></span> Area Padat Penduduk
+        </div>
     </div>
 
     <div id="map"></div>
@@ -150,6 +182,104 @@
         const warnaStatus = { Aktif: '#16A34A', Rusak: '#DC2626', Perbaikan: '#F0A202' };
         const RADIUS_COVERAGE = 150; // meter, sesuai standar SNI 03-1745-2000
         let coverageLayer = L.layerGroup(); // hanya ditambahkan ke peta saat toggle aktif
+
+        // ── DEFINISI ZONA PADAT PENDUDUK ─────────────────────────────────────
+        const zonaPadatList = [
+            {
+                nama: "Talun",
+                coords: [
+                    [-6.836, 107.917],
+                    [-6.831, 107.917],
+                    [-6.831, 107.923],
+                    [-6.836, 107.923]
+                ]
+            },
+            {
+                nama: "Panyingkiran",
+                coords: [
+                    [-6.830, 107.922],
+                    [-6.824, 107.922],
+                    [-6.824, 107.929],
+                    [-6.830, 107.929]
+                ]
+            },
+            {
+                nama: "Angkrek",
+                coords: [
+                    [-6.839, 107.910],
+                    [-6.833, 107.910],
+                    [-6.833, 107.916],
+                    [-6.839, 107.916]
+                ]
+            },
+            {
+                nama: "Desa Sayang",
+                coords: [
+                    [-6.935, 107.768],
+                    [-6.928, 107.768],
+                    [-6.928, 107.775],
+                    [-6.935, 107.775]
+                ]
+            },
+            {
+                nama: "Ciseke",
+                coords: [
+                    [-6.932, 107.771],
+                    [-6.926, 107.771],
+                    [-6.926, 107.778],
+                    [-6.932, 107.778]
+                ]
+            },
+            {
+                nama: "Cibesi",
+                coords: [
+                    [-6.925, 107.762],
+                    [-6.918, 107.762],
+                    [-6.918, 107.769],
+                    [-6.925, 107.769]
+                ]
+            },
+            {
+                nama: "Manggung Arga",
+                coords: [
+                    [-6.962, 107.808],
+                    [-6.955, 107.808],
+                    [-6.955, 107.815],
+                    [-6.962, 107.815]
+                ]
+            },
+            {
+                nama: "Cikahuripan",
+                coords: [
+                    [-6.957, 107.822],
+                    [-6.950, 107.822],
+                    [-6.950, 107.829],
+                    [-6.957, 107.829]
+                ]
+            },
+            {
+                nama: "Cimanggung",
+                coords: [
+                    [-6.971, 107.814],
+                    [-6.964, 107.814],
+                    [-6.964, 107.821],
+                    [-6.971, 107.821]
+                ]
+            }
+        ];
+
+        // Gambar Polygon Zona Padat Penduduk di peta (soft merah transparan)
+        zonaPadatList.forEach(zona => {
+            L.polygon(zona.coords, {
+                fillColor: '#EF4444',
+                fillOpacity: 0.15,
+                color: '#EF4444',
+                weight: 1.2,
+                dashArray: '3, 4',
+                interactive: false
+            }).addTo(map)
+              .bindTooltip(`Zona Padat: ${zona.nama}`, { sticky: true });
+        });
 
         fetch('/api/hidran')
             .then(response => response.json())
@@ -189,6 +319,46 @@
             })
             .catch(error => console.error('Gagal mengambil data hidran:', error));
 
+        // Fetch & tampilkan titik kebakaran (History & Active)
+        const iconKebakaranActive = L.divIcon({
+            html: '<div style="background:#DC2626;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.4);border:2px solid white;"><span style="transform:rotate(45deg);font-size:15px;">🔥</span></div>',
+            className: '', iconSize: [30, 30], iconAnchor: [15, 30]
+        });
+
+        const iconKebakaranTercegah = L.divIcon({
+            html: '<div style="background:#16A34A;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.4);border:2px solid white;"><span style="transform:rotate(45deg);font-size:15px;">🛡️</span></div>',
+            className: '', iconSize: [30, 30], iconAnchor: [15, 30]
+        });
+
+        const iconKebakaranSelesai = L.divIcon({
+            html: '<div style="background:#2563EB;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.4);border:2px solid white;"><span style="transform:rotate(45deg);font-size:15px;">✅</span></div>',
+            className: '', iconSize: [30, 30], iconAnchor: [15, 30]
+        });
+
+        fetch('/api/kebakaran', { cache: 'no-store' })
+            .then(res => res.json())
+            .then(data => {
+                data.forEach(k => {
+                    const lat = parseFloat(k.lat);
+                    const lng = parseFloat(k.lng);
+                    if (isNaN(lat) || isNaN(lng)) return;
+
+                    let icon = iconKebakaranActive;
+                    let badgeWarna = '#DC2626';
+                    if (k.status === 'Sudah Dicegah') { icon = iconKebakaranTercegah; badgeWarna = '#16A34A'; }
+                    if (k.status === 'Sudah Dipadamkan') { icon = iconKebakaranSelesai; badgeWarna = '#2563EB'; }
+
+                    L.marker([lat, lng], { icon: icon })
+                        .addTo(map)
+                        .bindPopup(`
+                            <div class="popup-title">🔒 ${k.nama_lokasi}</div>
+                            <span class="badge" style="background:${badgeWarna}">${k.status}</span><br>
+                            <div style="font-size:11px;color:#64748B;margin-top:6px;">Waktu: ${new Date(k.created_at).toLocaleString('id-ID')}</div>
+                        `);
+                });
+            })
+            .catch(err => console.error('Gagal memuat data kebakaran:', err));
+
         // Toggle tampil/sembunyi coverage area
         document.getElementById('toggleCoverage').addEventListener('change', function (e) {
             if (e.target.checked) {
@@ -198,5 +368,6 @@
             }
         });
     </script>
+@include('_faq_modal')
 </body>
 </html>

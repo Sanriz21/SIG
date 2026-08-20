@@ -7,8 +7,17 @@ Route::get('/', function () {
     return view('beranda');
 });
 
+Route::get('/dashboard', function () {
+    return view('dashboard');
+});
+
+
 Route::get('/peta', function () {
     return view('peta');
+});
+
+Route::get('/faq', function () {
+    return view('faq');
 });
 
 Route::get('/cari-terdekat', function () {
@@ -22,5 +31,8 @@ Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
 Route::middleware('auth')->group(function () {
     Route::get('/kelola', function () {
         return view('kelola');
+    });
+    Route::get('/call-center', function () {
+        return view('call-center');
     });
 });
