@@ -354,6 +354,200 @@
                             <div class="popup-title">🔒 ${k.nama_lokasi}</div>
                             <span class="badge" style="background:${badgeWarna}">${k.status}</span><br>
                             <div style="font-size:11px;color:#64748B;margin-top:6px;">Waktu: ${new Date(k.created_at).toLocaleString('id-ID')}</div>
+    <div class="legend">
+        <div><span class="dot" style="background:#16A34A"></span> Aktif</div>
+        <div><span class="dot" style="background:#DC2626"></span> Rusak</div>
+        <div><span class="dot" style="background:#F0A202"></span> Perbaikan</div>
+        <div style="margin-top: 8px; border-top: 1px solid #E2E8F0; padding-top: 6px; display: flex; align-items: center; gap: 6px;">
+            <span style="display:inline-block; width:16px; height:10px; background:rgba(239, 68, 68, 0.15); border:1px dashed #EF4444; border-radius:2px;"></span> Area Padat Penduduk
+        </div>
+    </div>
+
+    <div id="map"></div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        const map = L.map('map').setView([-6.8404, 107.9227], 13);
+
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(map);
+
+        const warnaStatus = { Aktif: '#16A34A', Rusak: '#DC2626', Perbaikan: '#F0A202' };
+        const RADIUS_COVERAGE = 150; // meter, sesuai standar SNI 03-1745-2000
+        let coverageLayer = L.layerGroup(); // hanya ditambahkan ke peta saat toggle aktif
+
+        // ── DEFINISI ZONA PADAT PENDUDUK ─────────────────────────────────────
+        const zonaPadatList = [
+            {
+                nama: "Talun",
+                coords: [
+                    [-6.836, 107.917],
+                    [-6.831, 107.917],
+                    [-6.831, 107.923],
+                    [-6.836, 107.923]
+                ]
+            },
+            {
+                nama: "Panyingkiran",
+                coords: [
+                    [-6.830, 107.922],
+                    [-6.824, 107.922],
+                    [-6.824, 107.929],
+                    [-6.830, 107.929]
+                ]
+            },
+            {
+                nama: "Angkrek",
+                coords: [
+                    [-6.839, 107.910],
+                    [-6.833, 107.910],
+                    [-6.833, 107.916],
+                    [-6.839, 107.916]
+                ]
+            },
+            {
+                nama: "Desa Sayang",
+                coords: [
+                    [-6.935, 107.768],
+                    [-6.928, 107.768],
+                    [-6.928, 107.775],
+                    [-6.935, 107.775]
+                ]
+            },
+            {
+                nama: "Ciseke",
+                coords: [
+                    [-6.932, 107.771],
+                    [-6.926, 107.771],
+                    [-6.926, 107.778],
+                    [-6.932, 107.778]
+                ]
+            },
+            {
+                nama: "Cibesi",
+                coords: [
+                    [-6.925, 107.762],
+                    [-6.918, 107.762],
+                    [-6.918, 107.769],
+                    [-6.925, 107.769]
+                ]
+            },
+            {
+                nama: "Manggung Arga",
+                coords: [
+                    [-6.962, 107.808],
+                    [-6.955, 107.808],
+                    [-6.955, 107.815],
+                    [-6.962, 107.815]
+                ]
+            },
+            {
+                nama: "Cikahuripan",
+                coords: [
+                    [-6.957, 107.822],
+                    [-6.950, 107.822],
+                    [-6.950, 107.829],
+                    [-6.957, 107.829]
+                ]
+            },
+            {
+                nama: "Cimanggung",
+                coords: [
+                    [-6.971, 107.814],
+                    [-6.964, 107.814],
+                    [-6.964, 107.821],
+                    [-6.971, 107.821]
+                ]
+            }
+        ];
+
+        // Gambar Polygon Zona Padat Penduduk di peta (soft merah transparan)
+        zonaPadatList.forEach(zona => {
+            L.polygon(zona.coords, {
+                fillColor: '#EF4444',
+                fillOpacity: 0.15,
+                color: '#EF4444',
+                weight: 1.2,
+                dashArray: '3, 4',
+                interactive: false
+            }).addTo(map)
+              .bindTooltip(`Zona Padat: ${zona.nama}`, { sticky: true });
+        });
+
+        fetch('/api/hidran')
+            .then(response => response.json())
+            .then(data => {
+                data.forEach(hidran => {
+                    const lat = parseFloat(hidran.lat);
+                    const lng = parseFloat(hidran.lng);
+                    const warna = warnaStatus[hidran.status] || '#52606D';
+
+                    L.circleMarker([lat, lng], {
+                        radius: 9,
+                        fillColor: warna,
+                        color: '#fff',
+                        weight: 2,
+                        opacity: 1,
+                        fillOpacity: 0.95
+                    })
+                    .addTo(map)
+                    .bindPopup(`
+                        <div class="popup-title">${hidran.nama_hidran}</div>
+                        <span class="badge" style="background:${warna}">${hidran.status}</span><br>
+                        <div style="margin-top:6px;">Debit Air: ${hidran.debit_air ?? '-'} L/menit</div>
+                    `);
+
+                    // Lingkaran coverage hanya untuk hidran berstatus Aktif
+                    if (hidran.status === 'Aktif') {
+                        L.circle([lat, lng], {
+                            radius: RADIUS_COVERAGE,
+                            color: '#16A34A',
+                            weight: 1.5,
+                            fillColor: '#16A34A',
+                            fillOpacity: 0.12,
+                            dashArray: '4,4'
+                        }).addTo(coverageLayer);
+                    }
+                });
+            })
+            .catch(error => console.error('Gagal mengambil data hidran:', error));
+
+        // Fetch & tampilkan titik kebakaran (History & Active)
+        const iconKebakaranActive = L.divIcon({
+            html: '<div style="background:#DC2626;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.4);border:2px solid white;"><span style="transform:rotate(45deg);font-size:15px;">🔥</span></div>',
+            className: '', iconSize: [30, 30], iconAnchor: [15, 30]
+        });
+
+        const iconKebakaranTercegah = L.divIcon({
+            html: '<div style="background:#16A34A;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.4);border:2px solid white;"><span style="transform:rotate(45deg);font-size:15px;">🛡️</span></div>',
+            className: '', iconSize: [30, 30], iconAnchor: [15, 30]
+        });
+
+        const iconKebakaranSelesai = L.divIcon({
+            html: '<div style="background:#2563EB;width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);display:flex;align-items:center;justify-content:center;box-shadow:0 3px 8px rgba(0,0,0,0.4);border:2px solid white;"><span style="transform:rotate(45deg);font-size:15px;">✅</span></div>',
+            className: '', iconSize: [30, 30], iconAnchor: [15, 30]
+        });
+
+        fetch('/api/kebakaran', { cache: 'no-store' })
+            .then(res => res.json())
+            .then(data => {
+                data.forEach(k => {
+                    const lat = parseFloat(k.lat);
+                    const lng = parseFloat(k.lng);
+                    if (isNaN(lat) || isNaN(lng)) return;
+
+                    let icon = iconKebakaranActive;
+                    let badgeWarna = '#DC2626';
+                    if (k.status === 'Sudah Dicegah') { icon = iconKebakaranTercegah; badgeWarna = '#16A34A'; }
+                    if (k.status === 'Sudah Dipadamkan') { icon = iconKebakaranSelesai; badgeWarna = '#2563EB'; }
+
+                    L.marker([lat, lng], { icon: icon })
+                        .addTo(map)
+                        .bindPopup(`
+                            <div class="popup-title">🔒 ${k.nama_lokasi}</div>
+                            <span class="badge" style="background:${badgeWarna}">${k.status}</span><br>
+                            <div style="font-size:11px;color:#64748B;margin-top:6px;">Waktu: ${new Date(k.created_at).toLocaleString('id-ID')}</div>
                         `);
                 });
             })
@@ -367,6 +561,20 @@
                 map.removeLayer(coverageLayer);
             }
         });
+
+        // Marker Damkar
+        const iconDamkar = L.divIcon({
+            html: '<div style="background:#B91C1C;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(185,28,28,0.4);border:2px solid white;"><span style="font-size:18px;">🚒</span></div>',
+            className: '', iconSize: [34, 34], iconAnchor: [17, 17]
+        });
+
+        L.marker([-6.8485, 107.9290], { icon: iconDamkar })
+            .addTo(map)
+            .bindPopup(`
+                <div class="popup-title" style="font-size:14px;color:#B91C1C;margin-bottom:4px;">Dinas Pemadam Kebakaran dan Penyelamatan</div>
+                <div style="font-size:12px;font-weight:600;margin-bottom:4px;">Kabupaten Sumedang</div>
+                <div style="font-size:11px;color:#475569;line-height:1.4;">Jl. Prabu Gajah Agung No.305, Situ,<br>Kec. Sumedang Utara, Kabupaten Sumedang,<br>Jawa Barat 45621</div>
+            `);
     </script>
 @include('_faq_modal')
 </body>

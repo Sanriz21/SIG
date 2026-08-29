@@ -293,6 +293,7 @@
             <div class="sidebar-tabs">
                 <button class="tab-btn active" id="tabPencarianBtn" onclick="switchSidebarTab('pencarian')">📍 Pencarian Aktif</button>
                 <button class="tab-btn" id="tabHistoryBtn" onclick="switchSidebarTab('history')">📜 History Kebakaran</button>
+                <button class="tab-btn" id="btnPetunjukArah" style="background:#2563EB; color:white; box-shadow:0 2px 6px rgba(37,99,235,0.3);" onclick="bukaPetunjukArahGoogleMaps()">🧭 Petunjuk Arah</button>
             </div>
 
             <!-- TAB 1: PENCARIAN AKTIF -->
@@ -392,6 +393,20 @@
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
             attribution: '&copy; OpenStreetMap contributors'
         }).addTo(map);
+
+        // Marker Damkar
+        const iconDamkar = L.divIcon({
+            html: '<div style="background:#B91C1C;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(185,28,28,0.4);border:2px solid white;"><span style="font-size:18px;">🚒</span></div>',
+            className: '', iconSize: [34, 34], iconAnchor: [17, 17]
+        });
+
+        L.marker([-6.8485, 107.9290], { icon: iconDamkar, interactive: true })
+            .addTo(map)
+            .bindPopup(`
+                <div class="popup-title" style="font-size:14px;color:#B91C1C;margin-bottom:4px;">Dinas Pemadam Kebakaran dan Penyelamatan</div>
+                <div style="font-size:12px;font-weight:600;margin-bottom:4px;">Kabupaten Sumedang</div>
+                <div style="font-size:11px;color:#475569;line-height:1.4;">Jl. Prabu Gajah Agung No.305, Situ,<br>Kec. Sumedang Utara, Kabupaten Sumedang,<br>Jawa Barat 45621</div>
+            `);
 
         // ── DEFINISI ZONA PADAT PENDUDUK ─────────────────────────────────────
         const zonaPadatList = [
@@ -866,8 +881,14 @@
 
         function gambarRuteManual(index) {
             const h = window.currentHidranData[index];
-            const latAsal = window.currentLatAsal;
-            const lngAsal = window.currentLngAsal;
+
+            // ── TITIK ASAL: Pos Damkar Sumedang (koordinat tetap) ──
+            const latDamkar = -6.8485;
+            const lngDamkar = 107.9290;
+
+            // ── TITIK KEJADIAN: dari marker yang diklik ──
+            const latKejadian = window.currentLatAsal;
+            const lngKejadian = window.currentLngAsal;
 
             // Hapus rute OSRM sebelumnya jika ada
             if (routingControl) {
@@ -885,11 +906,12 @@
                 }
             });
 
-            // Buat routing baru dengan profil mobil pemadam (default routing OSRM: car/driving)
+            // Buat routing: Pos Damkar → Hidran (ambil air) → Titik Kejadian
             routingControl = L.Routing.control({
                 waypoints: [
-                    L.latLng(latAsal, lngAsal),
-                    L.latLng(h.lat, h.lng)
+                    L.latLng(latDamkar, lngDamkar),   // Asal: Pos Damkar
+                    L.latLng(h.lat, h.lng),            // Singgah: Hidran (ambil air)
+                    L.latLng(latKejadian, lngKejadian) // Tujuan: Titik Kejadian
                 ],
                 routeWhileDragging: false,
                 addWaypoints: false,
@@ -916,6 +938,7 @@
                             <span>Jarak: <strong>${jarakKm} km</strong></span>
                             <span>Waktu: <strong>~${waktuMenit} mnt</strong></span>
                         </div>
+                        <div style="font-size:10px; color:#3B82F6; margin-top:3px;">📍 Damkar → Hidran #${index+1} → Kejadian</div>
                     </div>
                 `;
             });
@@ -1057,6 +1080,59 @@
             }
 
             prosesPencarianHidran(lat, lng, true);
+        }
+
+        // ── PETUNJUK ARAH KE GOOGLE MAPS ─────────────────────────────────────
+        // Rute: Pos Damkar → Titik Kejadian → Hidran Terdekat #1
+        // Format: Google Maps Platform URL (api=1) — paling reliable & modern
+        function bukaPetunjukArahGoogleMaps() {
+            if (!markerKejadian) {
+                alert('⚠️ Belum ada titik kejadian.\nKlik pada peta untuk menentukan lokasi kejadian terlebih dahulu.');
+                return;
+            }
+
+            // ── TITIK AWAL: Pos Damkar Sumedang (koordinat tetap) ──
+            var originLat = -6.8485;
+            var originLng = 107.9290;
+
+            // ── TITIK TUJUAN: dari marker Leaflet (WGS84 / EPSG:4326) ──
+            var latlng = markerKejadian.getLatLng();
+            var destLat = latlng.lat;
+            var destLng = latlng.lng;
+
+            var gmapsUrl;
+
+            // Cek apakah ada data hidran untuk dijadikan waypoint (ambil air dulu)
+            if (window.currentHidranData && window.currentHidranData.length > 0) {
+                var h1 = window.currentHidranData[0];
+                if (h1.lat && h1.lng) {
+                    // Rute 3 titik: Damkar (origin) → Hidran #1 (waypoint, ambil air) → Kejadian (destination)
+                    gmapsUrl = 'https://www.google.com/maps/dir/?api=1'
+                        + '&origin=' + originLat + ',' + originLng
+                        + '&waypoints=' + h1.lat + ',' + h1.lng
+                        + '&destination=' + destLat + ',' + destLng
+                        + '&travelmode=driving';
+                }
+            }
+
+            // Jika tidak ada data hidran: rute 2 titik saja (Damkar → Kejadian)
+            if (!gmapsUrl) {
+                gmapsUrl = 'https://www.google.com/maps/dir/?api=1'
+                    + '&origin=' + originLat + ',' + originLng
+                    + '&destination=' + destLat + ',' + destLng
+                    + '&travelmode=driving';
+            }
+
+            console.log('[Petunjuk Arah] URL:', gmapsUrl);
+
+            // Buka Google Maps — pakai anchor tag agar tidak diblokir popup blocker
+            var link = document.createElement('a');
+            link.href = gmapsUrl;
+            link.target = '_blank';
+            link.rel = 'noopener noreferrer';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
         }
     </script>
 @include('_faq_modal')

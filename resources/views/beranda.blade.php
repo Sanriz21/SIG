@@ -1001,6 +1001,20 @@ L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
     attribution: '&copy; OpenStreetMap & CartoDB'
 }).addTo(map);
 
+// Marker Damkar
+const iconDamkar = L.divIcon({
+    html: '<div style="background:#B91C1C;width:34px;height:34px;border-radius:8px;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(185,28,28,0.4);border:2px solid white;"><span style="font-size:18px;">🚒</span></div>',
+    className: '', iconSize: [34, 34], iconAnchor: [17, 17]
+});
+
+L.marker([-6.8485, 107.9290], { icon: iconDamkar, interactive: true })
+    .addTo(map)
+    .bindPopup(`
+        <div class="popup-title" style="font-size:14px;color:#B91C1C;margin-bottom:4px;">Dinas Pemadam Kebakaran dan Penyelamatan</div>
+        <div style="font-size:12px;font-weight:600;margin-bottom:4px;">Kabupaten Sumedang</div>
+        <div style="font-size:11px;color:#475569;line-height:1.4;">Jl. Prabu Gajah Agung No.305, Situ,<br>Kec. Sumedang Utara, Kabupaten Sumedang,<br>Jawa Barat 45621</div>
+    `);
+
 const hydrants = [
     { name: 'Hidran Alun-Alun Sumedang', lat: -6.8582, lng: 107.9208, status: 'Aktif', debit: '1200 L/menit', lokasi: 'Jl. Prabu Gajah Agung' },
     { name: 'Hidran Pasar Sumedang', lat: -6.8504, lng: 107.9271, status: 'Perbaikan', debit: '900 L/menit', lokasi: 'Jl. Mayor Abdurahman' },
